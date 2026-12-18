@@ -1,0 +1,53 @@
+{
+  "manifest_version": "0.3",
+  "name": "apple-musicanalysis-mcp",
+  "display_name": "Music Analysis",
+  "version": "1.0.0",
+  "description": "Rhythm, key, loudness, pace, structure and instrument activity of an audio file, through Apple's Music Understanding framework",
+  "long_description": "A local MCP server written in Swift on Apple's Music Understanding framework. It analyses one local audio file and returns what the framework measures: rhythm (beats, bars, beats per minute), key (tonic and mode over time ranges), loudness (integrated, peak, momentary and short-term, following ITU-R BS.1770), pace (perceptual events per minute, which is not BPM), structure (sections, segments and phrases) and instrument activity (vocal, drum, bass and other).\n\nThe caller chooses which analysis types to run; only those are computed. Every array comes back exactly as the framework returned it, never averaged or reduced, and a call returns one page of each array and says how to reach the rest. The analysis is kept in memory, so the next page of the same file and types does not run it again. musicanalysis_export writes the complete result, as Apple encodes it, to a new JSON file in ~/Downloads.\n\nThe framework analyses local files only: no streams and no DRM-protected audio. It reports no verse or chorus labels, confidence values, chords, melody, time signature or genre. A call that has not finished within 170 seconds is cancelled.\n\nThe server reads audio in ~/Desktop, ~/Documents, ~/Code, ~/Downloads and ~/Music and creates files only in ~/Downloads, and never overwrites one. The folders are fixed by the macOS App Sandbox, so there is nothing to configure; macOS asks for permission the first time a call reaches Desktop, Documents or Downloads.\n\nEvery call is logged to ~/Library/Logs/codes.eneko.mcp with its tool and the audio and output file names, never an analysis.\n\nNo network. Nothing leaves your Mac.\n\nNot affiliated with or endorsed by Apple Inc.",
+  "author": {
+    "name": "eneko-codes",
+    "url": "https://github.com/eneko-codes"
+  },
+  "homepage": "https://github.com/eneko-codes/apple-musicanalysis-mcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/eneko-codes/apple-musicanalysis-mcp"
+  },
+  "license": "MIT",
+  "icon": "icon.png",
+  "keywords": [
+    "music",
+    "audio",
+    "analysis",
+    "macos"
+  ],
+  "server": {
+    "type": "binary",
+    "entry_point": "server/apple-musicanalysis-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/server/apple-musicanalysis-mcp",
+      "env": {}
+    }
+  },
+  "tools": [
+    {
+      "name": "musicanalysis_status",
+      "description": "Names the folders this server reaches and what it can do in each, the analysis types, the paging limits and the time limit of a call. It opens no folder, reads no file and starts no analysis."
+    },
+    {
+      "name": "musicanalysis_analyze",
+      "description": "Analyses one audio file with MusicUnderstandingSession.analyze(for:), running only the analysisTypes given. It writes nothing."
+    },
+    {
+      "name": "musicanalysis_export",
+      "description": "Analyses one audio file with MusicUnderstandingSession.analyze(for:) and writes the whole SessionResult, as Apple encodes it, to one new JSON file in ~/Downloads. Before it analyses, it creates and removes an empty probe file in the folder of output_path, to be sure the folder can be written. Then it writes a temporary file ending in .partial in that folder, moves it into place and removes it if anything fails; deleting the new file undoes the call. A file never gets overwritten."
+    }
+  ],
+  "compatibility": {
+    "claude_desktop": ">=0.10.0",
+    "platforms": [
+      "darwin"
+    ]
+  }
+}
