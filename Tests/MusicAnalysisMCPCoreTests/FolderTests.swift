@@ -86,7 +86,7 @@ struct FolderTests {
     func logHoldsNoAnalysis() async throws {
         let lines = LockedLines()
         let handler = MusicAnalysisMCPServer.handler(tools: scopedTools(), log: { lines.add($0) })
-        let request = #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"musicanalysis_analyze","arguments":{"path":"/music/Invented Song.wav","analysisTypes":["rhythm"]}}}"#
+        let request = #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"musicanalysis_analyze","arguments":{"path":"/music/Invented Song.wav","analysisTypes":["rhythm"]}}}"#
         let reply = try #require(await handler.respond(to: request))
         #expect(reply.contains("beatsPerMinute"))
         let logged = lines.all.joined(separator: "\n")
