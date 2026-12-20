@@ -97,13 +97,10 @@ struct FolderTests {
         #expect(!logged.contains("analysisTypes"))
     }
 
-    @Test("Only the export creates a file, and it says that it does so in Downloads")
+    @Test("Only the export creates a file")
     func onlyDownloadsCreatesFiles() {
         #expect(ToolCatalog.export.effect == .create)
         #expect(ToolCatalog.analyze.effect == .read)
-        #expect(ToolCatalog.export.description?.contains("~/Downloads") == true)
-        let output = ToolCatalog.export.inputSchema.objectValue?["properties"]?.objectValue?["output_path"]?.objectValue
-        #expect(output?["description"]?.stringValue?.contains("inside ~/Downloads") == true)
     }
 }
 

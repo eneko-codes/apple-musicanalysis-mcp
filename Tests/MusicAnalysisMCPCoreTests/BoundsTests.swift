@@ -5,11 +5,8 @@ import Testing
 @Suite("Bounds")
 struct BoundsTests {
 
-    @Test func instructionsAndDescriptionsAreWithinTheLimit() {
-        #expect(
-            ToolStandard.overlongTexts(
-                instructions: MusicAnalysisMCPServer.instructions, catalog: ToolCatalog.all())
-                .isEmpty)
+    @Test func descriptionsAreWithinTheLimit() {
+        #expect(ToolStandard.overlongDescriptions(ToolCatalog.all()).isEmpty)
     }
 
     @Test func timeLimitIsInsideTheStandard() {

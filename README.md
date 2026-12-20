@@ -14,9 +14,9 @@ Not affiliated with or endorsed by Apple Inc.
 
 | Tool | Effect | What it does |
 |---|---|---|
-| `musicanalysis_status` | read | Names the folders this server reaches and what it can do in each, the analysis types, the paging limits and the time limit of a call. It opens no folder, reads no file and starts no analysis. |
-| `musicanalysis_analyze` | read | Analyses one audio file with `MusicUnderstandingSession.analyze(for:)`, running only the `analysisTypes` given. Every array comes back as Apple produced it, one page at a time, with every time in seconds. It writes nothing. |
-| `musicanalysis_export` | create | Analyses one audio file and writes the whole `SessionResult`, as Apple encodes it, to one new JSON file in `~/Downloads`. It never overwrites a file. |
+| `musicanalysis_status` | read | Shows the folders this server reaches, the analysis types and the time limit. |
+| `musicanalysis_analyze` | read | Analyses one audio file for the analysis types given, a page of each array at a time. |
+| `musicanalysis_export` | create | Analyses one audio file and writes the whole analysis to a new JSON file in Downloads. |
 
 `analysisTypes` is required and is a non-empty subset of `rhythm`, `key`, `loudness`, `pace`, `structure` and `instrumentActivity`. A type not asked for is not computed and comes back `null`.
 

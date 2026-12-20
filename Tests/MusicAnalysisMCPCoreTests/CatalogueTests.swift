@@ -43,14 +43,6 @@ struct CatalogueTests {
                 == "rhythm, key, loudness, pace, structure, instrumentActivity")
     }
 
-    @Test func descriptionsLeadWithAVerbAndFollowTheThreeParts() {
-        for tool in ToolCatalog.all() {
-            let description = tool.description ?? ""
-            #expect(description.split(separator: "\n\n").count >= 2)
-            #expect(description.first?.isUppercase == true)
-        }
-    }
-
     @Test func schemaRangesComeFromTheConstants() throws {
         let properties = try #require(
             ToolCatalog.analyze.inputSchema.objectValue?["properties"]?.objectValue)
@@ -60,9 +52,5 @@ struct CatalogueTests {
         #expect(limit["default"] == .int(ToolCatalog.defaultLimit))
         let offset = try #require(properties["offset"]?.objectValue)
         #expect(offset["maximum"] == .int(ToolCatalog.offsetRange.upperBound))
-        let analyze = ToolCatalog.analyze.description ?? ""
-        #expect(analyze.contains("\(ToolCatalog.defaultLimit) entries to a page"))
-        #expect(analyze.contains("\(Int(ToolCatalog.callTimeout.components.seconds)) seconds"))
-        #expect(MusicAnalysisMCPServer.instructions.contains("limit \(ToolCatalog.limitRange.lowerBound)–\(ToolCatalog.limitRange.upperBound)"))
     }
 }

@@ -33,15 +33,15 @@
   "tools": [
     {
       "name": "musicanalysis_status",
-      "description": "Names the folders this server reaches and what it can do in each, the analysis types, the paging limits and the time limit of a call. It opens no folder, reads no file and starts no analysis."
+      "description": "Shows the folders this server reaches, the analysis types and the time limit."
     },
     {
       "name": "musicanalysis_analyze",
-      "description": "Analyses one audio file with MusicUnderstandingSession.analyze(for:), running only the analysisTypes given. It writes nothing."
+      "description": "Analyses one audio file for the analysis types given, a page of each array at a time."
     },
     {
       "name": "musicanalysis_export",
-      "description": "Analyses one audio file with MusicUnderstandingSession.analyze(for:) and writes the whole SessionResult, as Apple encodes it, to one new JSON file in ~/Downloads. Before it analyses, it creates and removes an empty probe file in the folder of output_path, to be sure the folder can be written. Then it writes a temporary file ending in .partial in that folder, moves it into place and removes it if anything fails; deleting the new file undoes the call. A file never gets overwritten."
+      "description": "Analyses one audio file and writes the whole analysis to a new JSON file in Downloads."
     }
   ],
   "compatibility": {

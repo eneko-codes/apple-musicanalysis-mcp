@@ -34,7 +34,7 @@ swift test
 
 ## Version
 
-`extension/manifest.json`, `MusicAnalysisMCPServer.version` and `CFBundleShortVersionString` must agree; `VersionTests` checks them. The text the model reads is code: update the instructions, the descriptions, the manifest and the README with the behaviour.
+`extension/manifest.json`, `MusicAnalysisMCPServer.version` and `CFBundleShortVersionString` must agree; `VersionTests` checks them. The text the model reads is code: update the descriptions, the manifest and the README with the behaviour.
 
 ## Diagnostics
 
