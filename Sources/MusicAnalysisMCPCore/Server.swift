@@ -3,7 +3,7 @@ import Foundation
 public enum MusicAnalysisMCPServer {
 
     public static let name = "apple-musicanalysis-mcp"
-    public static let version = "2.0.0"
+    public static let version = "2.0.1"
 
     public static func run(
         store: any MusicAnalysisStore = SystemMusicAnalysisStore(),
