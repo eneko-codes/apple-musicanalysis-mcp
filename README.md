@@ -95,7 +95,7 @@ swift build
 swift test
 ```
 
-The tests run against an in-memory store and never analyse audio. `ConversionTests` and `SystemStoreTests` decode invented `SessionResult` JSON through Apple's own `Codable`, and `SystemStoreTests` runs the path, probe and file-writing code on a throwaway folder in the temporary directory that each test deletes. `FolderTests` holds the entitlements, the usage descriptions and the manifest to what this README says, and checks that a log line holds no analysis. CI also runs `scripts/pack.sh`, which checks that the embedded `Info.plist` survives linking and signing and that the binary is arm64 alone and sandboxed, and a step that checks the version agrees across `manifest.json`, `Info.plist` and `Server.swift`.
+The tests run against an in-memory store and never analyse audio. `ConversionTests` and `SystemStoreTests` decode invented `SessionResult` JSON through Apple's own `Codable`, and `SystemStoreTests` runs the path, probe and file-writing code on a throwaway folder in the temporary directory that each test deletes. `FolderTests` holds the entitlements, the usage descriptions and the manifest to what this README says, and checks that a log line holds no analysis. `scripts/pack.sh` checks that the embedded `Info.plist` survives linking and signing and that the binary is arm64 alone and sandboxed.
 
 `PathScope` turns a string into a `ScopedPath` (read) or a `WriteScopedPath` (write), or refuses; nothing else can create either, so a read path cannot be used where a write destination is required. It canonicalises the path and opens a source to tell which refusal it was (`EPERM` is macOS, `EACCES` the file's own mode); it limits no folder, because the sandbox does.
 
