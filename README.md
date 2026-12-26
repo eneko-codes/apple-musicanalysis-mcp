@@ -6,7 +6,7 @@
 
 A local MCP server, written in Swift on Apple's Music Understanding framework, that lets Claude analyse an audio file: rhythm, key, loudness, pace, structure and instrument activity. It ships as a Claude extension, and each of its 3 tools is a permission switch in Claude.
 
-*No network. No Apple events. Nothing leaves your Mac.* The analysis is Apple's: this server only validates arguments, bounds what a call returns and says which file refused. It computes nothing of its own.
+*No network. No Apple events. Nothing leaves your Mac.* The analysis is Apple's: this server only validates arguments, follows Finder aliases, bounds what a call returns and says which file refused. It computes nothing of its own.
 
 Not affiliated with or endorsed by Apple Inc.
 
@@ -55,6 +55,7 @@ The server runs inside the macOS App Sandbox, and the sandbox, not the server's 
 
 - It can read `~/Desktop`, `~/Documents`, `~/Code`, `~/Downloads` and `~/Music`: audio to analyse. `~/Music` is open through the standard entitlement `com.apple.security.assets.music.read-only`, `~/Downloads` through `com.apple.security.files.downloads.read-write`, and Desktop, Documents and Code are read-only home-relative exceptions.
 - It creates new files only in `~/Downloads`: the JSON of `musicanalysis_export`, written to a temporary `.partial` name and moved into place. It never overwrites or deletes anything, except the temporary file it made.
+- A path that is a Finder alias, or that goes through a folder alias, is followed to the original, and the result says so. An alias whose original is gone or cannot be read fails the call, and an alias at the name of an output is never followed.
 - It has no network entitlement and sends no Apple event.
 
 The permission macOS asks for is the Files & Folders one, the first time a call reaches `~/Desktop`, `~/Documents` or `~/Downloads`. `~/Code` and `~/Music` are not behind that permission and ask for nothing. If the answer was no, turn the folder on under System Settings → Privacy & Security → Files & Folders → `apple-musicanalysis-mcp` (add the server with + first if it is not listed); it takes effect at once. Before macOS 27.3 that list cannot be edited, and the only way is Full Disk Access, which is the whole disk.
