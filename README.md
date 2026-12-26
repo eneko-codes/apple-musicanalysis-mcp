@@ -37,18 +37,6 @@ Not affiliated with or endorsed by Apple Inc.
 
 Measured with a generated 60-minute file inside the sandboxed, signed binary, with all six types: 57 seconds, and a 48 MB export. A call is cancelled after 170 seconds with an error, and the framework's `cancel()` is called; at that speed a file longer than about two and a half hours needs fewer types or a shorter file. The first analysis by a newly built and signed binary is much slower (39 seconds for 30 seconds of audio; the same file took 1 second in a later process), so the first call after an install can be long.
 
-## Install
-
-### Requirements
-
-- An Apple silicon Mac on macOS 27 or later
-- Xcode 27.2 or later (Swift 6)
-- A code-signing identity. Ad-hoc signing works too, but then macOS re-asks for folder permission on every rebuild. See what you have with `security find-identity -v -p codesigning`.
-
-### Build and install
-
-Run `./scripts/pack.sh` from the repository folder. It builds the release binary for Apple silicon, signs it and writes `dist/apple-musicanalysis-mcp.mcpb`. Set `MCPB_SIGN_IDENTITY` to a certificate's name or hash to keep permissions across rebuilds. Then open the file with Claude Desktop.
-
 ## What it can reach
 
 The server runs inside the macOS App Sandbox, and the sandbox, not the server's own code, decides which files it can reach. It has no setting for folders.
