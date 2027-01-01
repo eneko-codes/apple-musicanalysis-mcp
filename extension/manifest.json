@@ -2,9 +2,9 @@
   "manifest_version": "0.3",
   "name": "apple-musicanalysis-mcp",
   "display_name": "Music Analysis",
-  "version": "2.0.1",
+  "version": "3.0.0",
   "description": "Rhythm, key, loudness, pace, structure and instrument activity of an audio file, through Apple's Music Understanding framework",
-  "long_description": "A local MCP server written in Swift on Apple's Music Understanding framework. It analyses one local audio file and returns what the framework measures: rhythm (beats, bars, beats per minute), key (tonic and mode over time ranges), loudness (integrated, peak, momentary and short-term, following ITU-R BS.1770), pace (perceptual events per minute, which is not BPM), structure (sections, segments and phrases) and instrument activity (vocal, drum, bass and other).\n\nThe caller chooses which analysis types to run; only those are computed. Every array comes back exactly as the framework returned it, never averaged or reduced, and a call returns one page of each array and says how to reach the rest. The analysis is kept in memory, so the next page of the same file and types does not run it again. musicanalysis_export writes the complete result, as Apple encodes it, to a new JSON file in ~/Downloads.\n\nThe framework analyses local files only: no streams and no DRM-protected audio. It reports no verse or chorus labels, confidence values, chords, melody, time signature or genre. A call that has not finished within 170 seconds is cancelled.\n\nThe server reads audio in ~/Desktop, ~/Documents, ~/Code, ~/Downloads and ~/Music and creates files only in ~/Downloads, and never overwrites one. The folders are fixed by the macOS App Sandbox, so there is nothing to configure; macOS asks for permission the first time a call reaches Desktop, Documents or Downloads.\n\nEvery call is logged to ~/Library/Logs/codes.eneko.mcp with its tool and the audio and output file names, never an analysis.\n\nNo network. Nothing leaves your Mac.\n\nNot affiliated with or endorsed by Apple Inc.",
+  "long_description": "A local MCP server written in Swift on Apple's Music Understanding framework. It analyses one local audio file and returns what the framework measures: rhythm (beats, bars, beats per minute), key (tonic and mode over time ranges), loudness (integrated, peak, momentary and short-term, following ITU-R BS.1770), pace (perceptual events per minute, which is not BPM), structure (sections, segments and phrases) and instrument activity (vocal, drum, bass and other).\n\nThe caller chooses which analysis types to run; only those are computed. Every array comes back exactly as the framework returned it, never averaged or reduced, and a call returns one page of each array and says how to reach the rest. The analysis is kept in memory, so the next page of the same file and types does not run it again. musicanalysis_export writes the complete result, as Apple encodes it, to a new JSON file.\n\nThe framework analyses local files only: no streams and no DRM-protected audio. It reports no verse or chorus labels, confidence values, chords, melody, time signature or genre. A call that has not finished within 170 seconds is cancelled.\n\nThe server reads audio and creates files only in the folders you choose in the macOS folder panel, which musicanalysis_choose_folder opens; the macOS App Sandbox keeps it out of everything else. A chosen folder is remembered. It never overwrites a file.\n\nEvery call is logged to ~/Library/Logs/codes.eneko.mcp with its tool and the audio and output file names, never an analysis.\n\nNo network. Nothing leaves your Mac.\n\nNot affiliated with or endorsed by Apple Inc.",
   "author": {
     "name": "eneko-codes",
     "url": "https://github.com/eneko-codes"
@@ -32,8 +32,12 @@
   },
   "tools": [
     {
+      "name": "musicanalysis_choose_folder",
+      "description": "Opens the macOS folder panel, where the person picks the folders this server may use."
+    },
+    {
       "name": "musicanalysis_status",
-      "description": "Shows the folders this server reaches, the analysis types and the time limit."
+      "description": "Shows the folders the person chose for this server, the analysis types and the time limit."
     },
     {
       "name": "musicanalysis_analyze",
@@ -41,7 +45,7 @@
     },
     {
       "name": "musicanalysis_export",
-      "description": "Analyses one audio file and writes the whole analysis to a new JSON file in Downloads."
+      "description": "Analyses one audio file and writes the whole analysis to a new JSON file."
     }
   ],
   "compatibility": {
