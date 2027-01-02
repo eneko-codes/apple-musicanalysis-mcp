@@ -26,7 +26,7 @@ public enum ToolCatalog {
     }
 
     public static func all() -> [Tool] {
-        [status, analyze, export]
+        [ChosenFolders.tool(prefix: "musicanalysis"), status, analyze, export]
     }
 
     private static func object(properties: [String: Value], required: [String] = []) -> Value {
@@ -75,7 +75,7 @@ public enum ToolCatalog {
     static let status = Tool(
         name: statusName,
         title: "Music analysis folders",
-        description: "Shows the folders this server reaches, the analysis types and the time limit.",
+        description: "Shows the folders the person chose for this server, the analysis types and the time limit.",
         inputSchema: object(properties: [:]),
         annotations: readOnly, effect: .read, on: "server")
 
@@ -101,7 +101,7 @@ public enum ToolCatalog {
     static let export = Tool(
         name: exportName,
         title: "Export an audio analysis",
-        description: "Analyses one audio file and writes the whole analysis to a new JSON file in Downloads.",
+        description: "Analyses one audio file and writes the whole analysis to a new JSON file.",
         inputSchema: object(
             properties: [
                 "path": string("Audio file to analyse. \(pathHelp)"),

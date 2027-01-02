@@ -8,12 +8,13 @@ struct CatalogueTests {
     @Test func namesAreThePrefixedVerbs() {
         #expect(
             ToolCatalog.all().map(\.name)
-                == ["musicanalysis_status", "musicanalysis_analyze", "musicanalysis_export"])
+                == ["musicanalysis_choose_folder", "musicanalysis_status", "musicanalysis_analyze", "musicanalysis_export"])
     }
 
-    @Test func onlyExportWrites() {
+    @Test func onlyExportAndTheChoiceOfFoldersAreNotReadOnly() {
+        let changing = [ToolCatalog.exportName, "musicanalysis" + ChosenFolders.toolSuffix]
         for tool in ToolCatalog.all() {
-            #expect((tool.annotations.readOnlyHint == true) == (tool.name != ToolCatalog.exportName))
+            #expect((tool.annotations.readOnlyHint == true) == !changing.contains(tool.name))
         }
     }
 
