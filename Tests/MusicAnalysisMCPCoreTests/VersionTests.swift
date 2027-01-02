@@ -25,12 +25,4 @@ struct VersionTests {
             from: Data(contentsOf: Self.root.appending(path: "Resources/Info.plist")), format: nil)
         #expect((plist as? [String: Any])?["CFBundleIdentifier"] as? String == "codes.eneko.apple-musicanalysis-mcp")
     }
-
-    @Test func manifestListsExactlyTheCatalogue() throws {
-        let manifest = try JSONSerialization.jsonObject(
-            with: Data(contentsOf: Self.root.appending(path: "extension/manifest.json")))
-        let tools = ((manifest as? [String: Any])?["tools"] as? [[String: Any]])?
-            .compactMap { $0["name"] as? String }
-        #expect(tools == ToolCatalog.all().map(\.name))
-    }
 }

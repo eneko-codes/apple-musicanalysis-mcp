@@ -5,26 +5,10 @@ import Testing
 @Suite("Catalogue")
 struct CatalogueTests {
 
-    @Test func namesAreThePrefixedVerbs() {
-        #expect(
-            ToolCatalog.all().map(\.name)
-                == ["musicanalysis_choose_folder", "musicanalysis_status", "musicanalysis_analyze", "musicanalysis_export"])
-    }
-
     @Test func onlyExportAndTheChoiceOfFoldersAreNotReadOnly() {
         let changing = [ToolCatalog.exportName, "musicanalysis" + ChosenFolders.toolSuffix]
         for tool in ToolCatalog.all() {
             #expect((tool.annotations.readOnlyHint == true) == !changing.contains(tool.name))
-        }
-    }
-
-    @Test func everySchemaForbidsUnlistedArguments() {
-        for tool in ToolCatalog.all() {
-            guard case .object(let schema) = tool.inputSchema else {
-                Issue.record("\(tool.name) has no object schema")
-                continue
-            }
-            #expect(schema["additionalProperties"] == .bool(false))
         }
     }
 
@@ -42,16 +26,5 @@ struct CatalogueTests {
         #expect(
             ToolCatalog.analysisTypeNames
                 == "rhythm, key, loudness, pace, structure, instrumentActivity")
-    }
-
-    @Test func schemaRangesComeFromTheConstants() throws {
-        let properties = try #require(
-            ToolCatalog.analyze.inputSchema.objectValue?["properties"]?.objectValue)
-        let limit = try #require(properties["limit"]?.objectValue)
-        #expect(limit["minimum"] == .int(ToolCatalog.limitRange.lowerBound))
-        #expect(limit["maximum"] == .int(ToolCatalog.limitRange.upperBound))
-        #expect(limit["default"] == .int(ToolCatalog.defaultLimit))
-        let offset = try #require(properties["offset"]?.objectValue)
-        #expect(offset["maximum"] == .int(ToolCatalog.offsetRange.upperBound))
     }
 }

@@ -58,8 +58,8 @@ Every call is logged to `~/Library/Logs/codes.eneko.mcp/apple-musicanalysis-mcp-
 
 ### Requirements
 
-- An Apple silicon Mac on macOS 27 or later
-- Xcode 27.2 or later (Swift 6)
+- An Apple silicon Mac on macOS 27.3 or later
+- Xcode 27.3 or later (Swift 6)
 - A code-signing identity. Ad-hoc signing works too, but then macOS re-asks for folder permission on every rebuild. See what you have with `security find-identity -v -p codesigning`.
 
 ### Build and install
