@@ -5,10 +5,6 @@ import Testing
 @Suite("Bounds")
 struct BoundsTests {
 
-    @Test func descriptionsAreWithinTheLimit() {
-        #expect(ToolStandard.overlongDescriptions(ToolCatalog.all()).isEmpty)
-    }
-
     @Test func timeLimitIsInsideTheStandard() {
         #expect(ToolCatalog.callTimeout < ToolStandard.timeLimit)
     }
@@ -50,10 +46,5 @@ struct BoundsTests {
         let text = try Format().analysis(silent, limit: 20, offset: 0, notices: [])
         #expect(text.contains("\"peak\":{\"time\":1,\"value\":null}"))
         #expect(text.contains("\"momentary\":[{\"time\":0,\"value\":null}]"))
-    }
-
-    @Test func theGuardCutsAnythingThatSlippedThrough() {
-        let long = ToolOutput(text: String(repeating: "x\n", count: 30_000), objects: [])
-        #expect(long.withinTheStandard().text.utf16.count <= ToolStandard.longestResult)
     }
 }

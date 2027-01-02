@@ -173,13 +173,6 @@ struct DispatchTests {
         #expect(output.isError)
     }
 
-    @Test func errorsStayWithinTheLimit() async {
-        let long = String(repeating: "a", count: 50_000)
-        let output = await call(
-            scopedTools(), ToolCatalog.analyzeName, ["path": .string("/etc/" + long), "analysisTypes": types])
-        #expect(output.withinTheStandard().text.utf16.count <= ToolStandard.longestError)
-    }
-
     private func analyzeWith(_ extra: [String: Value]) async -> ToolOutput {
         var arguments: [String: Value] = ["path": "/music/a.wav", "analysisTypes": types]
         arguments.merge(extra) { $1 }

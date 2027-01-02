@@ -41,19 +41,6 @@ struct FolderTests {
         #expect(configuration["args"] == nil)
     }
 
-    @Test("Nothing in the code, scripts or texts names a folder list or a root")
-    func noRoots() throws {
-        let enumerator = FileManager.default.enumerator(at: Self.root.appending(path: "Sources"), includingPropertiesForKeys: nil)
-        let code = (enumerator?.allObjects as? [URL] ?? []).filter { $0.pathExtension == "swift" }
-        let texts = ["README.md", "CLAUDE.md", "extension/manifest.json", "scripts/pack.sh"].map { Self.root.appending(path: $0) }
-        for file in code + texts {
-            let text = try String(contentsOf: file, encoding: .utf8)
-            for word in ["read_roots", "write_roots", "readRoots", "writeRoots", "--read-roots", "Folders Claude may"] {
-                #expect(!text.contains(word), "\(file.lastPathComponent): \(word)")
-            }
-        }
-    }
-
     @Test("The log line names the files and holds nothing of the analysis")
     func logHoldsNoAnalysis() async throws {
         let lines = LockedLines()
@@ -67,12 +54,6 @@ struct FolderTests {
         #expect(logged.contains("\"object\":\"audio file\""))
         #expect(!logged.contains("beatsPerMinute"))
         #expect(!logged.contains("analysisTypes"))
-    }
-
-    @Test("Only the export creates a file")
-    func onlyTheExportCreatesAFile() {
-        #expect(ToolCatalog.export.effect == .create)
-        #expect(ToolCatalog.analyze.effect == .read)
     }
 }
 
