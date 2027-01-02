@@ -12,9 +12,13 @@ public enum ToolError: Error, Equatable {
     case unknownTool(String)
     case unknownArguments([String], allowed: [String])
     case timedOut(seconds: Int, writes: Bool)
+    case aliasNotFollowed(FinderAlias.Problem)
 
     public var message: String {
         switch self {
+        case .aliasNotFollowed(let problem):
+            return FinderAlias.explanation(of: problem, chooser: "musicanalysis" + ChosenFolders.toolSuffix)
+
         case .missingArgument(let name):
             return "Missing required argument '\(ToolStandard.echo(name))'."
 

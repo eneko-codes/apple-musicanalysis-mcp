@@ -6,7 +6,7 @@
 
 A local MCP server, written in Swift on Apple's Music Understanding framework, that lets Claude analyse an audio file: rhythm, key, loudness, pace, structure and instrument activity. It ships as a Claude extension, and each of its 4 tools is a permission switch in Claude.
 
-*No network. No Apple events. Nothing leaves your Mac.* The analysis is Apple's: this server only validates arguments, bounds what a call returns and says which file refused. It computes nothing of its own.
+*No network. No Apple events. Nothing leaves your Mac.* The analysis is Apple's: this server only validates arguments, follows Finder aliases, bounds what a call returns and says which file refused. It computes nothing of its own.
 
 Not affiliated with or endorsed by Apple Inc.
 
@@ -38,18 +38,6 @@ Not affiliated with or endorsed by Apple Inc.
 
 Measured with a generated 60-minute file inside the sandboxed, signed binary, with all six types: 57 seconds, and a 48 MB export. A call is cancelled after 170 seconds with an error, and the framework's `cancel()` is called; at that speed a file longer than about two and a half hours needs fewer types or a shorter file. The first analysis by a newly built and signed binary is much slower (39 seconds for 30 seconds of audio; the same file took 1 second in a later process), so the first call after an install can be long.
 
-## Install
-
-### Requirements
-
-- An Apple silicon Mac on macOS 27 or later
-- Xcode 27.2 or later (Swift 6)
-- A code-signing identity. Ad-hoc signing works too, but then macOS re-asks for folder permission on every rebuild. See what you have with `security find-identity -v -p codesigning`.
-
-### Build and install
-
-Run `./scripts/pack.sh` from the repository folder. It builds the release binary for Apple silicon, signs it and writes `dist/apple-musicanalysis-mcp.mcpb`. Set `MCPB_SIGN_IDENTITY` to a certificate's name or hash to keep permissions across rebuilds. Then open the file with Claude Desktop.
-
 ## What it can reach
 
 The server runs inside the macOS App Sandbox and no folder is written into its code or its entitlements. It reaches only the folders you choose, in the macOS folder panel that `musicanalysis_choose_folder` opens.
@@ -57,6 +45,7 @@ The server runs inside the macOS App Sandbox and no folder is written into its c
 - A chosen folder is open to the server with everything inside it, for reading and for new files. Choose the narrowest folder that holds what you need.
 - The choice is kept in the server's own sandbox container as a security-scoped bookmark and holds after a restart. To withdraw every choice, delete `chosen-folders.plist` from `~/Library/Containers/codes.eneko.apple-musicanalysis-mcp/Data/Library/Application Support` and restart Claude.
 - The only file it creates is the JSON of `musicanalysis_export`, written to a temporary `.partial` name and moved into place. It never overwrites or deletes anything, except the temporary file it made.
+- A path that is a Finder alias, or that goes through a folder alias, is followed to the original, and the result says so. An alias whose original is gone or cannot be read fails the call, and an alias at the name of an output is never followed.
 - It has no network entitlement and sends no Apple event.
 
 A call for a file outside the chosen folders changes nothing and says to call `musicanalysis_choose_folder`, which opens the panel at that file's folder. An ordinary permission error (the file's own mode) says so instead. `musicanalysis_export` checks that it can create a file in the output folder before it starts the analysis, so a refused folder costs no analysis time.

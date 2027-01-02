@@ -28,20 +28,32 @@ public struct PathScope: Sendable {
         return String(path.dropLast())
     }
 
-    private func canonical(_ raw: String, argument: String) throws -> String {
+    private static func followingAliases(_ path: String, includingLast: Bool) throws -> String {
+        let expanded = UserHome.expandingTilde(in: path)
+        guard expanded.hasPrefix("/") else { return path }
+        let standardised = URL(fileURLWithPath: expanded).standardizedFileURL.path
+        do {
+            let followed = try FinderAlias.following(standardised, includingLast: includingLast)
+            return followed == standardised ? path : followed
+        } catch let problem as FinderAlias.Problem {
+            throw ToolError.aliasNotFollowed(problem)
+        }
+    }
+
+    private func canonical(_ raw: String, argument: String, followingLast: Bool) throws -> String {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             throw ToolError.badArgument(name: argument, reason: "it is empty")
         }
         do {
-            return Self.normalise(try resolver.canonicalise(trimmed).path)
+            return Self.normalise(try resolver.canonicalise(try Self.followingAliases(trimmed, includingLast: followingLast)).path)
         } catch ToolError.badArgument(_, let reason) {
             throw ToolError.badArgument(name: argument, reason: reason)
         }
     }
 
     public func resolve(_ raw: String) throws -> ScopedPath {
-        let path = try canonical(raw, argument: "path")
+        let path = try canonical(raw, argument: "path", followingLast: true)
         switch resolver.probe(path) {
         case .reachable: return ScopedPath(path: path)
         case .missing: throw ToolError.notFound(path: path)
@@ -51,7 +63,7 @@ public struct PathScope: Sendable {
     }
 
     public func resolveForWrite(_ raw: String) throws -> WriteScopedPath {
-        let path = try canonical(raw, argument: "output_path")
+        let path = try canonical(raw, argument: "output_path", followingLast: false)
         guard !resolver.itemExists(path) else { throw ToolError.outputExists(path: path) }
         return WriteScopedPath(path: path)
     }
