@@ -79,11 +79,10 @@ struct FormatTests {
         #expect(text.hasPrefix("limit=0 is outside 1–50; 1 was used.\n\n{"))
     }
 
-    @Test func statusNamesTheFoldersWithTheirAccessAndOpensNothing() {
-        let text = Format().status(folders: Folders.reachable(home: "/Users/user"), binaryPath: "/x")
-        #expect(text.hasPrefix("Music analysis scope: this server read ~/Desktop, ~/Documents, ~/Code, ~/Music and ~/Downloads, and create new files only in ~/Downloads"))
-        #expect(text.contains("/Users/user/Music — read only, macOS asks for no permission"))
-        #expect(text.contains("/Users/user/Downloads — read and create new files, macOS asks for permission on first use"))
-        #expect(text.contains("Files & Folders → apple-musicanalysis-mcp"))
+    @Test func statusNamesTheChosenFoldersWithTheirAccess() {
+        let text = Format().status(
+            folders: ChosenFolders(paths: ["/Users/user/Work"], canWrite: true), binaryPath: "/x")
+        #expect(text.contains("can read and write the folders the person chose: /Users/user/Work."))
+        #expect(text.contains("Analysis types: \(ToolCatalog.analysisTypeNames)."))
     }
 }

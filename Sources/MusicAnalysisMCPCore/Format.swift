@@ -156,30 +156,19 @@ public struct Format: Sendable {
             """
     }
 
-    public func status(folders: [ReachableFolder], binaryPath: String) -> String {
-        var text = "Music analysis scope: this server \(Folders.summary(folders)), fixed by the App Sandbox, and nothing else.\n\n"
-        text += "  binary  \(binaryPath)\n  process pid \(ProcessInfo.processInfo.processIdentifier)"
-        text += "\n\nFolders:\n"
-        text += folders.map { folder in
-            let privacy = folder.isProtectedByPrivacy ? "macOS asks for permission on first use" : "macOS asks for no permission"
-            return "  \(folder.path) — \(folder.access), \(privacy)"
-        }.joined(separator: "\n")
-        text += """
+    public func status(folders: ChosenFolders = .shared, binaryPath: String) -> String {
+        """
+        \(folders.summary) musicanalysis_choose_folder lets the person choose one.
 
+          binary  \(binaryPath)
+          process pid \(ProcessInfo.processInfo.processIdentifier)
 
-            Analysis types: \(ToolCatalog.analysisTypeNames).
-            Paging: limit \(ToolCatalog.limitRange.lowerBound)–\(ToolCatalog.limitRange.upperBound) \
-            entries of each array, \(ToolCatalog.defaultLimit) by default.
-            A call is cancelled after \(Int(ToolCatalog.callTimeout.components.seconds)) seconds.
-            The framework has no availability or permission query of its own: a file it cannot \
-            read is reported when it is analysed.
-
-            Nothing was opened to produce this text, so it shows no permission dialog and cannot say whether \
-            macOS lets this server into a folder. A tool that opens a file reports a refusal with the folder \
-            named; then open System Settings → Privacy & Security → Files & Folders → apple-musicanalysis-mcp and \
-            turn the folder on (add the server with + first if it is not listed). It takes effect at once. Before \
-            macOS 27.3 that list cannot be edited, and the only way is Full Disk Access, which is the whole disk.
-            """
-        return text
+        Analysis types: \(ToolCatalog.analysisTypeNames).
+        Paging: limit \(ToolCatalog.limitRange.lowerBound)–\(ToolCatalog.limitRange.upperBound) \
+        entries of each array, \(ToolCatalog.defaultLimit) by default.
+        A call is cancelled after \(Int(ToolCatalog.callTimeout.components.seconds)) seconds.
+        The framework has no availability or permission query of its own: a file it cannot \
+        read is reported when it is analysed.
+        """
     }
 }

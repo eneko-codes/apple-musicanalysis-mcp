@@ -8,15 +8,11 @@ struct DispatchTests {
 
     private let types: Value = .array([.string("rhythm"), .string("key")])
 
-    @Test func statusNamesTheFiveFoldersAndOpensNone() async {
+    @Test func statusSaysThatNoFolderIsChosenAndNamesTheToolThatOpensThePanel() async {
         let output = await call(scopedTools(), ToolCatalog.statusName, [:])
         #expect(!output.isError)
-        for folder in ["Desktop", "Documents", "Code", "Music", "Downloads"] {
-            #expect(output.text.contains("/\(folder) — "), "\(folder)")
-        }
-        #expect(output.text.contains("/Downloads — read and create new files"))
-        #expect(output.text.contains("/Music — read only"))
-        #expect(output.text.contains("Files & Folders → apple-musicanalysis-mcp"))
+        #expect(output.text.contains("No folder is chosen yet"))
+        #expect(output.text.contains("musicanalysis_choose_folder"))
         #expect(output.objects.isEmpty)
     }
 
@@ -81,15 +77,15 @@ struct DispatchTests {
         #expect(store.analysed.isEmpty)
     }
 
-    @Test func aPathMacOSRefusesIsRefusedBeforeAnythingRunsAndNamesTheFolders() async {
+    @Test func aPathMacOSRefusesIsRefusedBeforeAnythingRunsAndNamesTheToolThatChoosesFolders() async {
         let store = FakeStore()
         let output = await call(
             scopedTools(store: store, resolver: FakeResolver(macOSRefused: ["/etc"])), ToolCatalog.analyzeName,
             ["path": "/etc/a.wav", "analysisTypes": types])
         #expect(output.isError)
         #expect(output.failure == "ToolError.macOSRefused")
-        #expect(output.text.contains("outside the folders this server can reach"))
-        #expect(output.text.contains("read ~/Desktop, ~/Documents, ~/Code, ~/Music and ~/Downloads"))
+        #expect(output.text.contains("outside the folders the person chose"))
+        #expect(output.text.contains("musicanalysis_choose_folder"))
         #expect(output.objects == [TouchedObject(name: "a.wav", identifier: "/etc/a.wav")])
         #expect(store.analysed.isEmpty)
     }
@@ -139,12 +135,13 @@ struct DispatchTests {
         #expect(output.objects.map(\.name) == ["a.wav", "a.json"])
     }
 
-    @Test func aRefusedWriteInAReadOnlyFolderSaysSoAndNamesDownloads() {
-        let text = ToolError.macOSRefusal(path: "/Users/user/Music/a.json", writing: true, home: "/Users/user")
-        #expect(text.contains("inside ~/Music, which this server can only read"))
-        #expect(text.contains("Give an output_path inside ~/Downloads."))
-        let outside = ToolError.macOSRefusal(path: "/tmp/a.json", writing: true, home: "/Users/user")
-        #expect(outside.contains("outside the folders this server can reach"))
+    @Test func aRefusalByMacOSNamesTheToolThatLetsThePersonChooseTheFolder() {
+        let folders = ChosenFolders(paths: ["/Users/user/Work"], canWrite: true)
+        let outside = ToolError.macOSRefusal(path: "/etc/hosts", folders: folders)
+        #expect(outside.contains("outside the folders the person chose") && outside.contains("/Users/user/Work"))
+        #expect(outside.contains("musicanalysis_choose_folder"))
+        let inside = ToolError.macOSRefusal(path: "/Users/user/Work/a.json", folders: folders)
+        #expect(inside.contains("although the person chose its folder") && !inside.contains("musicanalysis_choose_folder"))
     }
 
     @Test func exportRefusesAnotherExtension() async {

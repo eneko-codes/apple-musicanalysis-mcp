@@ -4,7 +4,7 @@
 
 # apple-musicanalysis-mcp
 
-A local MCP server, written in Swift on Apple's Music Understanding framework, that lets Claude analyse an audio file: rhythm, key, loudness, pace, structure and instrument activity. It ships as a Claude extension, and each of its 3 tools is a permission switch in Claude.
+A local MCP server, written in Swift on Apple's Music Understanding framework, that lets Claude analyse an audio file: rhythm, key, loudness, pace, structure and instrument activity. It ships as a Claude extension, and each of its 4 tools is a permission switch in Claude.
 
 *No network. No Apple events. Nothing leaves your Mac.* The analysis is Apple's: this server only validates arguments, bounds what a call returns and says which file refused. It computes nothing of its own.
 
@@ -14,9 +14,10 @@ Not affiliated with or endorsed by Apple Inc.
 
 | Tool | Effect | What it does |
 |---|---|---|
-| `musicanalysis_status` | read | Shows the folders this server reaches, the analysis types and the time limit. |
+| `musicanalysis_status` | read | Shows the folders you chose, the analysis types and the time limit. |
+| `musicanalysis_choose_folder` | update | Opens the macOS folder panel, where you choose the folders the server may use. |
 | `musicanalysis_analyze` | read | Analyses one audio file for the analysis types given, a page of each array at a time. |
-| `musicanalysis_export` | create | Analyses one audio file and writes the whole analysis to a new JSON file in Downloads. |
+| `musicanalysis_export` | create | Analyses one audio file and writes the whole analysis to a new JSON file. |
 
 `analysisTypes` is required and is a non-empty subset of `rhythm`, `key`, `loudness`, `pace`, `structure` and `instrumentActivity`. A type not asked for is not computed and comes back `null`.
 
@@ -51,15 +52,14 @@ Run `./scripts/pack.sh` from the repository folder. It builds the release binary
 
 ## What it can reach
 
-The server runs inside the macOS App Sandbox, and the sandbox, not the server's own code, decides which files it can reach. It has no setting for folders.
+The server runs inside the macOS App Sandbox and no folder is written into its code or its entitlements. It reaches only the folders you choose, in the macOS folder panel that `musicanalysis_choose_folder` opens.
 
-- It can read `~/Desktop`, `~/Documents`, `~/Code`, `~/Downloads` and `~/Music`: audio to analyse. `~/Music` is open through the standard entitlement `com.apple.security.assets.music.read-only`, `~/Downloads` through `com.apple.security.files.downloads.read-write`, and Desktop, Documents and Code are read-only home-relative exceptions.
-- It creates new files only in `~/Downloads`: the JSON of `musicanalysis_export`, written to a temporary `.partial` name and moved into place. It never overwrites or deletes anything, except the temporary file it made.
+- A chosen folder is open to the server with everything inside it, for reading and for new files. Choose the narrowest folder that holds what you need.
+- The choice is kept in the server's own sandbox container as a security-scoped bookmark and holds after a restart. To withdraw every choice, delete `chosen-folders.plist` from `~/Library/Containers/codes.eneko.apple-musicanalysis-mcp/Data/Library/Application Support` and restart Claude.
+- The only file it creates is the JSON of `musicanalysis_export`, written to a temporary `.partial` name and moved into place. It never overwrites or deletes anything, except the temporary file it made.
 - It has no network entitlement and sends no Apple event.
 
-The permission macOS asks for is the Files & Folders one, the first time a call reaches `~/Desktop`, `~/Documents` or `~/Downloads`. `~/Code` and `~/Music` are not behind that permission and ask for nothing. If the answer was no, turn the folder on under System Settings → Privacy & Security → Files & Folders → `apple-musicanalysis-mcp` (add the server with + first if it is not listed); it takes effect at once. Before macOS 27.3 that list cannot be edited, and the only way is Full Disk Access, which is the whole disk.
-
-An error says which of two things refused a path. A refusal by macOS (the sandbox or the privacy permission) names the folders above and says what to do. An ordinary permission error (the file's own mode) says so, and System Settings is not the fix. `musicanalysis_export` checks that it can create a file in the output folder before it starts the analysis, so a refused folder costs no analysis time. `musicanalysis_status` opens no folder, so it never shows a permission dialog, and the server shows none at launch either.
+A call for a file outside the chosen folders changes nothing and says to call `musicanalysis_choose_folder`, which opens the panel at that file's folder. An ordinary permission error (the file's own mode) says so instead. `musicanalysis_export` checks that it can create a file in the output folder before it starts the analysis, so a refused folder costs no analysis time.
 
 ## Log
 
@@ -85,8 +85,7 @@ Run `./scripts/pack.sh` from the repository folder. It builds the release binary
 - **Silence has no finite loudness.** The framework reports minus infinity for it: `musicanalysis_analyze` shows `null`, and the export file holds the text `-Infinity`.
 - **The export is Apple's encoding.** A time is a `CMTime` (`value`, `timescale`, `flags`, `epoch`), and the file may hold members the framework adds, such as `structurePredictions`.
 - **Not exercised:** audio longer than the 60-minute generated file; real recordings (every trial used generated audio); a file with DRM; a network volume or removable disk.
-- **Run against the packed, signed and sandboxed server, with invented data:** `initialize`, `tools/list`, a wrong argument, a missing argument, `musicanalysis_status`, and a file outside the five folders (refused by macOS, naming the folders). The refusal of an export whose output folder cannot be written, before any analysis, is covered by a test on a read-only temporary folder, not by the packed server.
-- **Not run:** a read or a write in `~/Desktop`, `~/Documents`, `~/Downloads` or `~/Music` through the packed server, so the macOS permission dialog, `com.apple.security.assets.music.read-only` and `com.apple.security.files.downloads.read-write` were not seen working, and no analysis ran in this package. The sandboxed analysis times above were measured on a generated file by a signed build of the same analysis code.
+- **Not run:** an analysis through the packed server. The sandboxed analysis times above were measured on a generated file by a signed build of the same analysis code. The refusal of an export whose output folder cannot be written, before any analysis, is covered by a test on a read-only temporary folder.
 
 ## Development
 
@@ -95,9 +94,9 @@ swift build
 swift test
 ```
 
-The tests run against an in-memory store and never analyse audio. `ConversionTests` and `SystemStoreTests` decode invented `SessionResult` JSON through Apple's own `Codable`, and `SystemStoreTests` runs the path, probe and file-writing code on a throwaway folder in the temporary directory that each test deletes. `FolderTests` holds the entitlements, the usage descriptions and the manifest to what this README says, and checks that a log line holds no analysis. `scripts/pack.sh` checks that the embedded `Info.plist` survives linking and signing and that the binary is arm64 alone and sandboxed.
+The tests run against an in-memory store and never analyse audio. `ConversionTests` and `SystemStoreTests` decode invented `SessionResult` JSON through Apple's own `Codable`, and `SystemStoreTests` runs the path, probe and file-writing code on a throwaway folder in the temporary directory that each test deletes. `FolderTests` holds the entitlements and the manifest to what this README says, and checks that a log line holds no analysis. `ChosenFoldersTests` proves that neither the code nor the entitlements name a folder of yours. `scripts/pack.sh` checks that the embedded `Info.plist` survives linking and signing and that the binary is arm64 alone and sandboxed.
 
-`PathScope` turns a string into a `ScopedPath` (read) or a `WriteScopedPath` (write), or refuses; nothing else can create either, so a read path cannot be used where a write destination is required. It canonicalises the path and opens a source to tell which refusal it was (`EPERM` is macOS, `EACCES` the file's own mode); it limits no folder, because the sandbox does.
+`PathScope` turns a string into a `ScopedPath` (read) or a `WriteScopedPath` (write), or refuses; nothing else can create either, so a read path cannot be used where a write destination is required. It canonicalises the path and opens a source to tell which refusal it was (`EPERM` is macOS, `EACCES` the file's own mode); it limits no folder, because the sandbox opens only the ones you chose.
 
 ## Licence
 

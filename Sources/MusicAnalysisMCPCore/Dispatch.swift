@@ -83,7 +83,7 @@ public struct MusicAnalysisTools: ToolHandler {
     }
 
     private func status() -> String {
-        format.status(folders: Folders.reachable(), binaryPath: Self.binaryPath)
+        format.status(binaryPath: Self.binaryPath)
     }
 
     private func analyze(_ arguments: Arguments) async throws -> String {
